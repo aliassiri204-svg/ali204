@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#070a12" />
+  <title>AI Trading Desk — محطة التداول الذكية</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --panel: #0e1424;
+      --panel-2: #141c32;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 55%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 10, 18, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .balance-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13px;
+    }
+
+    .balance-box strong {
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0284c7, #7e22ce);
+      border: none;
+    }
+
+    button.green {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    button.red {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-bar, .coins-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-left: 5px;
+    }
+
+    .radar-wrap {
+      display: grid;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .radar-svg {
+      width: 100%;
+      max-width: 280px;
+      height: 220px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .agent-node {
+      cursor: pointer;
+    }
+
+    .agent-info {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .agent-info strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .price-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .price-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 12px;
+      background: #080d19;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .field {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .field label {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .positions-list, .log-list {
+      display: grid;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .pos-item, .log-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    pre {
+      background: #060911;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      max-height: 190px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pos-pnl {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>🛰️ AI Trading Desk</span>
+      <span id="feedStatus" class="status-pill" title="اضغط لمحاولة البث المباشر">⚡ محاكاة فورية</span>
+    </div>
+    <div class="balance-box">
+      <span>الرصيد:</span>
+      <strong id="balanceText">$100.00</strong>
+      <button onclick="openBalanceModal()">تعديل ✏️</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button id="toggleBotBtn" class="green" onclick="toggleBot()">تشغيل البوت</button>
+      <button class="red" onclick="killSwitch()">إيقاف طارئ</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-title">
+        <span>وضع التداول والأزواج</span>
+        <div class="mode-bar">
+          <button id="modeFocusBtn" class="pill active" onclick="setMode('focus')">🎯 وضع التركيز (1)</button>
+          <button id="modeMultiBtn" class="pill" onclick="setMode('multi')">🛰️ مسح متعدد (3)</button>
+        </div>
+      </div>
+      <div id="coinsBar" class="coins-bar"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>رادار الوكلاء المداري (اضغط على أي وكيل)</span>
+        <span class="muted">268 وكيل نشط</span>
+      </div>
+      <div class="radar-wrap">
+        <svg class="radar-svg" viewBox="0 0 280 220">
+          <circle cx="140" cy="110" r="34" fill="none" stroke="rgba(56,189,248,0.22)" stroke-dasharray="3 3" />
+          <circle cx="140" cy="110" r="64" fill="none" stroke="rgba(168,85,247,0.22)" stroke-dasharray="3 3" />
+          <circle cx="140" cy="110" r="92" fill="none" stroke="rgba(148,163,184,0.16)" />
+          <circle cx="140" cy="110" r="16" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" />
+          <text x="140" y="114" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="bold">CORE</text>
+
+          <g class="agent-node" onclick="selectAgent('liquidity')">
+            <circle cx="140" cy="76" r="9" fill="#38bdf8" />
+            <text x="140" y="61" text-anchor="middle" fill="#cbd5e1" font-size="9">السيولة</text>
+          </g>
+          <g class="agent-node" onclick="selectAgent('trend')">
+            <circle cx="204" cy="110" r="9" fill="#10b981" />
+            <text x="234" y="113" text-anchor="middle" fill="#cbd5e1" font-size="9">الاتجاه</text>
+          </g>
+          <g class="agent-node" onclick="selectAgent('momentum')">
+            <circle cx="140" cy="202" r="9" fill="#a855f7" />
+            <text x="140" y="216" text-anchor="middle" fill="#cbd5e1" font-size="9">الزخم</text>
+          </g>
+          <g class="agent-node" onclick="selectAgent('risk')">
+            <circle cx="48" cy="110" r="9" fill="#f59e0b" />
+            <text x="24" y="113" text-anchor="middle" fill="#cbd5e1" font-size="9">المخاطر</text>
+          </g>
+        </svg>
+        <div id="agentBox" class="agent-info">
+          <strong>ماسح السيولة (Liquidity Scanner)</strong>
+          يراقب عمق السيولة وتقلبات الأسعار الفورية لاكتشاف نقاط التحرك السريع دون مطاردة الشموع المتأخرة.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="price-header">
+        <div>
+          <strong id="activeSymbolLabel">BTC/USDT</strong>
+          <span id="priceSourceBadge" class="muted">• محاكاة فورية</span>
+        </div>
+        <div id="activePriceText" class="price-val">$92,450.00</div>
+      </div>
+      <canvas id="chartCanvas" width="800" height="240"></canvas>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="green" style="flex:1" onclick="manualTrade('LONG')">شراء يدوي (LONG)</button>
+        <button class="red" style="flex:1" onclick="manualTrade('SHORT')">بيع يدوي (SHORT)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>منشئ الخوارزميات وتوليد الكود</span>
+        <div style="display:flex; gap:6px;">
+          <button onclick="setCodeLang('pine')">Pine Script</button>
+          <button onclick="setCodeLang('python')">Python</button>
+        </div>
+      </div>
+      <div class="controls-grid">
+        <div class="field">
+          <label>نسبة حجم الصفقة من الرصيد (%)</label>
+          <input id="sizePctInput" type="number" min="5" max="90" value="25" onchange="saveParams()" />
+        </div>
+        <div class="field">
+          <label>حد الثقة المطلوب (50 - 95)</label>
+          <input id="confInput" type="number" min="50" max="95" value="68" onchange="saveParams()" />
+        </div>
+        <div class="field">
+          <label>وقف الخسارة SL (%)</label>
+          <input id="slInput" type="number" min="0.2" max="15" step="0.1" value="1.2" onchange="saveParams()" />
+        </div>
+        <div class="field">
+          <label>جني الأرباح TP (%)</label>
+          <input id="tpInput" type="number" min="0.3" max="30" step="0.1" value="2.4" onchange="saveParams()" />
+        </div>
+      </div>
+      <pre id="generatedCode"></pre>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>الصفقات المفتوحة (<span id="openCount">0</span>)</span>
+      </div>
+      <div id="positionsList" class="positions-list">
+        <div class="muted">لا توجد صفقات مفتوحة حالياً.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>سجل التشخيص والعمليات</span>
+        <button onclick="clearLogs()">مسح السجل</button>
+      </div>
+      <div id="logsList" class="log-list"></div>
+    </section>
+  </main>
+
+  <div id="balanceModal" class="modal-backdrop" onclick="if(event.target===this) closeBalanceModal()">
+    <div class="modal">
+      <h3 style="margin:0 0 6px;">تعديل رصيد المحفظة الوهمية</h3>
+      <p class="muted" style="margin:0;">أدخل الرصيد الجديد بالدولار أو اختر مبلغاً جاهزاً:</p>
+      <div class="quick-presets">
+        <button onclick="setPresetBalance(50)">$50</button>
+        <button onclick="setPresetBalance(100)">$100</button>
+        <button onclick="setPresetBalance(500)">$500</button>
+        <button onclick="setPresetBalance(1000)">$1,000</button>
+        <button onclick="setPresetBalance(10000)">$10,000</button>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>المبلغ ($)</label>
+        <input id="newBalanceInput" type="number" min="1" step="0.01" value="100" />
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button onclick="closeBalanceModal()">إلغاء</button>
+        <button class="primary" onclick="applyBalance()">تطبيق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "AVAXUSDT"];
+    const LABELS = {
+      BTCUSDT: "BTC/USDT",
+      ETHUSDT: "ETH/USDT",
+      SOLUSDT: "SOL/USDT",
+      AVAXUSDT: "AVAX/USDT"
+    };
+    const FALLBACK_PRICES = {
+      BTCUSDT: 92450,
+      ETHUSDT: 3320,
+      SOLUSDT: 214,
+      AVAXUSDT: 42.5
+    };
+
+    const state = {
+      balance: 100.0,
+      botRunning: false,
+      mode: "focus",
+      activeSymbol: "BTCUSDT",
+      prices: { ...FALLBACK_PRICES },
+      history: { BTCUSDT: [], ETHUSDT: [], SOLUSDT: [], AVAXUSDT: [] },
+      positions: [],
+      logs: [],
+      params: { sizePct: 25, conf: 68, sl: 1.2, tp: 2.4 },
+      codeLang: "pine",
+      ws: null,
+      liveMode: false
+    };
+
+    const AGENTS = {
+      liquidity: {
+        title: "ماسح السيولة (Liquidity Scanner)",
+        desc: "يراقب عمق السيولة وتقلبات الأسعار الفورية لاكتشاف نقاط التحرك السريع دون مطاردة الشموع المتأخرة."
+      },
+      trend: {
+        title: "محلل الاتجاه (Trend Engine)",
+        desc: "يوازن بين حركة السعر اللحظية والمتوسطات لتحديد ما إذا كان السوق في مسار صاعد أو هابط أو عرضي."
+      },
+      momentum: {
+        title: "مؤشر الزخم (Momentum Radar)",
+        desc: "يقيس تسارع السعر خلال الثواني الأخيرة لتصفية الإشارات الضعيفة وتقليل الدخول المتأخر."
+      },
+      risk: {
+        title: "حارس المخاطر (Risk Guard)",
+        desc: "يضبط حجم الصفقة كنسبة من رصيدك الحالي ويفرض مستويات وقف الخسارة وجني الأرباح."
+      }
+    };
+
+    function fmtMoney(n) {
+      return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtPrice(p) {
+      if (!p) return "$0.00";
+      return "$" + Number(p).toLocaleString("en-US", {
+        minimumFractionDigits: p < 10 ? 3 : 2,
+        maximumFractionDigits: p < 10 ? 3 : 2
+      });
+    }
+
+    function addLog(text, type = "info") {
+      const time = new Date().toLocaleTimeString("ar-SA", { hour12: false });
+      state.logs.unshift({ time, text, type });
+      if (state.logs.length > 60) state.logs.pop();
+      renderLogs();
+    }
+
+    function clearLogs() {
+      state.logs = [];
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const el = document.getElementById("logsList");
+      if (!state.logs.length) {
+        el.innerHTML = `<div class="muted">لا توجد سجلات بعد.</div>`;
+        return;
+      }
+      el.innerHTML = state.logs.map(l => `
+        <div class="log-item">
+          <span>${l.text}</span>
+          <span class="muted">${l.time}</span>
+        </div>
+      `).join("");
+    }
+
+    function selectAgent(key) {
+      const a = AGENTS[key];
+      document.getElementById("agentBox").innerHTML = `<strong>${a.title}</strong>${a.desc}`;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("modeFocusBtn").classList.toggle("active", mode === "focus");
+      document.getElementById("modeMultiBtn").classList.toggle("active", mode === "multi");
+      addLog(`تم التبديل إلى ${mode === "focus" ? "وضع التركيز (صفقة نشطة واحدة)" : "وضع المسح المتعدد (حتى 3 صفقات)"}`);
+    }
+
+    function selectSymbol(sym) {
+      state.activeSymbol = sym;
+      renderCoinsBar();
+      renderPriceAndChart();
+    }
+
+    function renderCoinsBar() {
+      const openSyms = new Set(state.positions.map(p => p.symbol));
+      document.getElementById("coinsBar").innerHTML = SYMBOLS.map(sym => {
+        const active = sym === state.activeSymbol ? "active" : "";
+        const hasPos = openSyms.has(sym) ? `<span class="dot"></span>` : "";
+        return `<button class="pill ${active}" onclick="selectSymbol('${sym}')">${hasPos}${LABELS[sym]}</button>`;
+      }).join("");
+    }
+
+    function openBalanceModal() {
+      document.getElementById("newBalanceInput").value = state.balance.toFixed(2);
+      document.getElementById("balanceModal").classList.add("open");
+    }
+
+    function closeBalanceModal() {
+      document.getElementById("balanceModal").classList.remove("open");
+    }
+
+    function setPresetBalance(val) {
+      document.getElementById("newBalanceInput").value = val;
+    }
+
+    function applyBalance() {
+      const val = parseFloat(document.getElementById("newBalanceInput").value);
+      if (isNaN(val) || val <= 0) return;
+      state.balance = val;
+      updateBalanceUI();
+      closeBalanceModal();
+      addLog(`تم تحديث الرصيد الافتراضي إلى ${fmtMoney(state.balance)}`);
+    }
+
+    function updateBalanceUI() {
+      document.getElementById("balanceText").textContent = fmtMoney(state.balance);
+    }
+
+    function toggleBot() {
+      state.botRunning = !state.botRunning;
+      const btn = document.getElementById("toggleBotBtn");
+      btn.textContent = state.botRunning ? "إيقاف البوت" : "تشغيل البوت";
+      btn.className = state.botRunning ? "red" : "green";
+      addLog(state.botRunning ? "تم تشغيل البوت التجريبي ✅" : "تم إيقاف البوت التجريبي ⏸️");
+    }
+
+    function killSwitch() {
+      state.botRunning = false;
+      const btn = document.getElementById("toggleBotBtn");
+      btn.textContent = "تشغيل البوت";
+      btn.className = "green";
+      if (state.positions.length) {
+        [...state.positions].forEach(p => closePosition(p.id, "إيقاف طارئ"));
+      }
+      addLog("🛑 تفعيل زر الإيقاف الطارئ وإغلاق جميع الصفقات");
+    }
+
+    function saveParams() {
+      state.params.sizePct = Math.min(90, Math.max(5, parseFloat(document.getElementById("sizePctInput").value) || 25));
+      state.params.conf = Math.min(95, Math.max(50, parseFloat(document.getElementById("confInput").value) || 68));
+      state.params.sl = Math.max(0.1, parseFloat(document.getElementById("slInput").value) || 1.2);
+      state.params.tp = Math.max(0.2, parseFloat(document.getElementById("tpInput").value) || 2.4);
+      renderGeneratedCode();
+    }
+
+    function setCodeLang(lang) {
+      state.codeLang = lang;
+      renderGeneratedCode();
+    }
+
+    function renderGeneratedCode() {
+      const { sizePct, conf, sl, tp } = state.params;
+      const pre = document.getElementById("generatedCode");
+      if (state.codeLang === "pine") {
+        pre.textContent = `//@version=5
+strategy("AI Desk Strategy", overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=${sizePct})
+emaFast = ta.ema(close, 7)
+emaSlow = ta.ema(close, 20)
+longCond = ta.crossover(emaFast, emaSlow)
+shortCond = ta.crossunder(emaFast, emaSlow)
+if longCond
+    strategy.entry("LONG", strategy.long)
+    strategy.exit("EXIT LONG", "LONG", loss=close * ${sl / 100} / syminfo.mintick, profit=close * ${tp / 100} / syminfo.mintick)
+if shortCond
+    strategy.entry("SHORT", strategy.short)`;
+      } else {
+        pre.textContent = `# Python Strategy Template (Confidence >= ${conf}%)
+SIZE_PCT = ${sizePct}
+SL_PCT = ${sl}
+TP_PCT = ${tp}
+
+def evaluate_signal(prices, confidence):
+    if confidence < ${conf}:
+        return "SKIP"
+    fast = sum(prices[-7:]) / 7
+    slow = sum(prices[-20:]) / 20
+    if fast > slow:
+        return "LONG"
+    elif fast < slow:
+        return "SHORT"
+    return "HOLD"`;
+      }
+    }
+
+    function manualTrade(side) {
+      openPosition(state.activeSymbol, side, "يدوي");
+    }
+
+    function openPosition(symbol, side, source = "بوت") {
+      if (state.mode === "focus" && state.positions.length >= 1) {
+        addLog(`تخطي فتح ${side} على ${LABELS[symbol]}: وضع التركيز يسمح بصفقة واحدة نشطة`, "warn");
+        return;
+      }
+      if (state.mode === "multi" && state.positions.length >= 3) {
+        addLog(`تخطي فتح صفقة جديدة: تم الوصول للحد الأقصى (3 صفقات)`, "warn");
+        return;
+      }
+      const margin = +(state.balance * (state.params.sizePct / 100)).toFixed(2);
+      if (margin < 1) {
+        addLog("الرصيد غير كافٍ لفتح صفقة جديدة", "warn");
+        return;
+      }
+      const price = state.prices[symbol];
+      const slPrice = side === "LONG" ? price * (1 - state.params.sl / 100) : price * (1 + state.params.sl / 100);
+      const tpPrice = side === "LONG" ? price * (1 + state.params.tp / 100) : price * (1 - state.params.tp / 100);
+
+      state.positions.push({
+        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        symbol,
+        side,
+        entry: price,
+        margin,
+        sl: slPrice,
+        tp: tpPrice,
+        source
+      });
+      addLog(`فتح صفقة ${side} (${source}) على ${LABELS[symbol]} بحجم ${fmtMoney(margin)} عند ${fmtPrice(price)}`);
+      renderPositions();
+      renderCoinsBar();
+    }
+
+    function closePosition(id, reason = "إغلاق") {
+      const idx = state.positions.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const pos = state.positions[idx];
+      const cur = state.prices[pos.symbol];
+      const diffPct = pos.side === "LONG"
+        ? (cur - pos.entry) / pos.entry
+        : (pos.entry - cur) / pos.entry;
+      const pnl = +(pos.margin * diffPct).toFixed(2);
+      state.balance = Math.max(0, +(state.balance + pnl).toFixed(2));
+      state.positions.splice(idx, 1);
+      updateBalanceUI();
+      addLog(`إغلاق (${reason}) ${pos.side} على ${LABELS[pos.symbol]} | الربح/الخسارة: ${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)}`);
+      renderPositions();
+      renderCoinsBar();
+    }
+
+    function evaluateOpenPositions() {
+      for (const pos of [...state.positions]) {
+        const cur = state.prices[pos.symbol];
+        if (pos.side === "LONG") {
+          if (cur >= pos.tp) closePosition(pos.id, "هدف TP");
+          else if (cur <= pos.sl) closePosition(pos.id, "وقف SL");
+        } else {
+          if (cur <= pos.tp) closePosition(pos.id, "هدف TP");
+          else if (cur >= pos.sl) closePosition(pos.id, "وقف SL");
+        }
+      }
+      renderPositions();
+    }
+
+    function renderPositions() {
+      document.getElementById("openCount").textContent = state.positions.length;
+      const el = document.getElementById("positionsList");
+      if (!state.positions.length) {
+        el.innerHTML = `<div class="muted">لا توجد صفقات مفتوحة حالياً.</div>`;
+        return;
+      }
+      el.innerHTML = state.positions.map(pos => {
+        const cur = state.prices[pos.symbol];
+        const diffPct = pos.side === "LONG"
+          ? (cur - pos.entry) / pos.entry
+          : (pos.entry - cur) / pos.entry;
+        const pnl = pos.margin * diffPct;
+        const cls = pnl >= 0 ? "up" : "down";
+        return `
+          <div class="pos-item">
+            <div>
+              <strong>${LABELS[pos.symbol]} • ${pos.side}</strong>
+              <div class="muted">دخول ${fmtPrice(pos.entry)} | حجم ${fmtMoney(pos.margin)}</div>
+            </div>
+            <div style="text-align:left">
+              <div class="pos-pnl ${cls}">${pnl >= 0 ? "+" : ""}${fmtMoney(pnl)}</div>
+              <button style="margin-top:4px; padding:3px 8px; font-size:11px;" onclick="closePosition('${pos.id}', 'يدوي')">إغلاق</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPriceAndChart() {
+      const sym = state.activeSymbol;
+      const price = state.prices[sym];
+      document.getElementById("activeSymbolLabel").textContent = LABELS[sym];
+      document.getElementById("activePriceText").textContent = fmtPrice(price);
+      document.getElementById("priceSourceBadge").textContent = state.liveMode ? "• بث حي Binance" : "• محاكاة فورية";
+
+      const canvas = document.getElementById("chartCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const series = state.history[sym];
+      if (!series || series.length < 2) return;
+
+      const min = Math.min(...series) * 0.9995;
+      const max = Math.max(...series) * 1.0005;
+      const span = Math.max(max - min, 1e-6);
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      series.forEach((val, i) => {
+        const x = (i / (series.length - 1)) * (w - 24) + 12;
+        const y = h - ((val - min) / span) * (h - 32) - 16;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      const pos = state.positions.find(p => p.symbol === sym);
+      if (pos) {
+        const lines = [
+          { val: pos.entry, color: "#38bdf8", label: "ENTRY" },
+          { val: pos.tp, color: "#10b981", label: "TP" },
+          { val: pos.sl, color: "#ef4444", label: "SL" }
+        ];
+        lines.forEach(l => {
+          const y = h - ((l.val - min) / span) * (h - 32) - 16;
+          if (y >= 10 && y <= h - 10) {
+            ctx.save();
+            ctx.strokeStyle = l.color;
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(10, y);
+            ctx.lineTo(w - 10, y);
+            ctx.stroke();
+            ctx.fillStyle = l.color;
+            ctx.font = "11px sans-serif";
+            ctx.fillText(l.label, 16, y - 4);
+            ctx.restore();
+          }
+        });
+      }
+    }
+
+    function onTickPrice(symbol, price) {
+      if (!price || isNaN(price) || price <= 0) return;
+      state.prices[symbol] = price;
+      state.history[symbol].push(price);
+      if (state.history[symbol].length > 80) state.history[symbol].shift();
+      evaluateOpenPositions();
+      if (symbol === state.activeSymbol) renderPriceAndChart();
+    }
+
+    function startSimulationLoop() {
+      setInterval(() => {
+        for (const sym of SYMBOLS) {
+          if (state.liveMode) continue;
+          const prev = state.prices[sym] || FALLBACK_PRICES[sym];
+          const delta = (Math.random() - 0.495) * 0.0022;
+          onTickPrice(sym, +(prev * (1 + delta)).toFixed(sym === "BTCUSDT" ? 2 : 3));
+        }
+
+        if (state.botRunning) {
+          const candidate = state.mode === "focus"
+            ? state.activeSymbol
+            : SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+          const series = state.history[candidate];
+          const confidence = Math.floor(55 + Math.random() * 40);
+          if (series.length >= 10 && confidence >= state.params.conf) {
+            const last = series[series.length - 1];
+            const prevAvg = series.slice(-8, -1).reduce((a, b) => a + b, 0) / 7;
+            if (last > prevAvg * 1.0004) openPosition(candidate, "LONG", "بوت");
+            else if (last < prevAvg * 0.9996) openPosition(candidate, "SHORT", "بوت");
+          }
+        }
+      }, 1500);
+    }
+
+    function connectLiveFeed() {
+      const badge = document.getElementById("feedStatus");
+      badge.textContent = "⚡ محاكاة فورية";
+      if (typeof WebSocket === "undefined") return;
+
+      try {
+        if (state.ws) state.ws.close();
+        const streams = SYMBOLS.map(s => `${s.toLowerCase()}@trade`).join("/");
+        const ws = new WebSocket(`wss://stream.binance.com:9443/stream?streams=${streams}`);
+        state.ws = ws;
+
+        const timeout = setTimeout(() => {
+          if (!state.liveMode) {
+            try { ws.close(); } catch (e) {}
+            badge.textContent = "⚡ محاكاة فورية";
+          }
+        }, 2500);
+
+        ws.onopen = () => {
+          clearTimeout(timeout);
+          state.liveMode = true;
+          badge.textContent = "🟢 بث مباشر";
+          addLog("تم الاتصال ببث الأسعار الحية عبر WebSocket");
+        };
+
+        ws.onmessage = (ev) => {
+          const msg = JSON.parse(ev.data);
+          const d = msg.data;
+          if (d && d.s && d.p) {
+            const p = parseFloat(d.p);
+            if (!isNaN(p) && p > 0) onTickPrice(d.s, p);
+          }
+        };
+
+        ws.onerror = () => {
+          clearTimeout(timeout);
+          state.liveMode = false;
+          badge.textContent = "⚡ محاكاة فورية";
+        };
+
+        ws.onclose = () => {
+          clearTimeout(timeout);
+          state.liveMode = false;
+          badge.textContent = "⚡ محاكاة فورية";
+        };
+      } catch (e) {
+        state.liveMode = false;
+        badge.textContent = "⚡ محاكاة فورية";
+      }
+    }
+
+    document.getElementById("feedStatus").addEventListener("click", connectLiveFeed);
+
+    // تهيئة فورية بالأسعار والشارت دون أي انتظار
+    for (const sym of SYMBOLS) {
+      const base = FALLBACK_PRICES[sym];
+      state.prices[sym] = base;
+      for (let i = 0; i < 30; i++) {
+        state.history[sym].push(+(base * (1 + (Math.random() - 0.5) * 0.004)).toFixed(2));
+      }
+    }
+    updateBalanceUI();
+    renderCoinsBar();
+    renderGeneratedCode();
+    renderPriceAndChart();
+    renderLogs();
+    addLog("تم التشغيل الفوري بالمحاكاة الذكية ورصيد $100.00 — اضغط على شارة الحالة لمحاولة البث المباشر");
+    startSimulationLoop();
+    setTimeout(connectLiveFeed, 300);
+  </script>
+</body>
+</html>
